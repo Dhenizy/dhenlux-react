@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { promptInstall } from "./install";
 
 const WA = "2347038724718";
 const wa = (t: string) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -37,7 +38,7 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
       <section className="dl-hero">
         <div className="dl-orb" />
         <nav className="dl-nav">
-          <a className="dl-brand" href="#"><span className="dl-logo">DL</span>Dhenlux</a>
+          <a className="dl-brand" href="#"><img className="dl-logo-img" src="/icon-512.png" alt="" />Dhenlux</a>
           <div className="dl-nav-r">
             <button className="link" onClick={onTheme}>Alerts</button>
             <a className="link" href="#app">Scan QR</a>
@@ -54,7 +55,7 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
             </ul>
             <div className="dl-cta">
               <span className="dl-halo"><a className="cta-white" href="#app">Start free <i className="nudge">→</i></a></span>
-              <button className="cta-teal" onClick={() => alert("Open the browser menu and choose “Install app” or “Add to Home screen”.")}>Install Dhenlux App</button>
+              <button className="install-card" onClick={promptInstall}><span className="ic">⬇</span><span><b>Install Dhenlux App ✨</b><small>Tap to download directly · iPhone &amp; Android</small></span></button>
               <a className="cta-ghost" href={wa("Hello Dhenlux")} target="_blank" rel="noopener">Chat with us on WhatsApp</a>
             </div>
             <div className="dl-share bz sm">
@@ -83,10 +84,10 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
       </section>
 
       <main className="dl-main">
-        <h2>How it works</h2>
+        <h2>How it works in 4 steps</h2><p className="mut">Built for busy Nigerian dry-cleaning counters \u2014 works right in your browser, even when network drops.</p>
         <div className="dl-steps">
-          {["Set prices & bank details", "Set reminders", "Message the customer", "Collect and get paid"].map((t, i) =>
-            <div className="bz md dl-step" key={t}><span className="dl-num">{i + 1}</span><b>{t}</b></div>)}
+          {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer\u2019s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
+            <div className="bz md dl-step" key={t}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
         </div>
 
         <h2>Fast QR pickup tickets</h2>
@@ -108,7 +109,7 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
       </main>
 
       <footer className="dl-footer">
-        <a className="dl-brand" href="#"><span className="dl-logo">DL</span>Dhenlux</a>
+        <a className="dl-brand" href="#"><img className="dl-logo-img" src="/icon-512.png" alt="" />Dhenlux</a>
         <div><a href="#app">Open app</a><a href={wa("Hello Dhenlux")} target="_blank" rel="noopener">WhatsApp</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
       </footer>
     </div>

@@ -28,3 +28,39 @@ background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(1
 .dl-hero h1{text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.25)}
 .dl-main h2{letter-spacing:-.02em}.dl-main h2::before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--pri);margin-bottom:10px}
 .dl-hstat b{background:linear-gradient(90deg,#fff,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Replicated layout: top tabs, header card, filters, order details */
+.dl-app{padding-bottom:40px}
+.dl-logo-img{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 16px rgba(44,181,173,.35);flex:none}
+.dl-brand .dl-logo-img{width:34px;height:34px;border-radius:10px}
+.dl-head{padding:16px;margin-bottom:12px}.dl-head h1{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.dl-head-top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.dl-chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:14px;border:1.5px solid var(--rim);background:var(--inp);font-weight:700;font-size:14px;text-decoration:none;box-shadow:inset 0 1px 0 var(--spec)}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.pri{background:linear-gradient(160deg,var(--pri),var(--pri2));color:var(--on-pri)}
+.dl-stats3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.dl-stats3 .bz{padding:14px 16px;display:grid;gap:4px}
+.dl-stats3 small{color:var(--mut);font-weight:600}.dl-stats3 b{font-size:34px;font-weight:800;line-height:1}
+.dl-stats3 .wide{grid-column:1/-1;display:flex;align-items:center;gap:14px}.dl-stats3 .wide b{font-size:28px}.dl-stats3 .wide small{font-size:16px;color:var(--tx);font-weight:700}
+.dl-seg{display:flex;gap:4px;padding:6px;margin-bottom:12px;overflow-x:auto;position:static;backdrop-filter:none}
+.dl-seg button{flex:1;white-space:nowrap;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;font-weight:700;color:var(--mut)}
+.dl-seg button.on{background:linear-gradient(160deg,var(--pri),var(--pri2));color:var(--on-pri)}
+.dl-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--frame)}
+.dl-filter{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--rim);background:var(--inp);font-weight:700;font-size:16px;flex:1 1 40%}
+.dl-filter:first-child{flex-basis:100%}.dl-filter i{font-style:normal;min-width:28px;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px}
+.dl-filter.on{background:var(--pri);border-color:var(--pri2);color:var(--on-pri)}
+.is-cancel{--accent:var(--mut)}.dl-id{color:var(--pri)}
+.dl-row.top{align-items:flex-start}.dl-row.top small{display:block}.dl-stack{display:grid;gap:6px;justify-items:end}
+.dl-pill.ok{color:var(--ok);border-color:var(--ok)}
+.dl-order.is-overdue .dl-pill:first-child{background:var(--bad);color:#2a0606;border-color:var(--bad)}
+.dl-money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;margin:8px 0;border:1.5px solid var(--rim);border-radius:14px;background:var(--inp)}
+.dl-money small{display:block;color:var(--mut)}.dl-money b{font-size:18px}
+.btn.danger{color:var(--bad);background:transparent}.btn.disabled{opacity:.5;pointer-events:none}
+.dl-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+.dl-modal-card{width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:16px}
+.dl-video{width:100%;border-radius:14px;background:#000;margin-top:10px}
+.dl-ticket{display:grid;gap:6px;justify-items:center;text-align:center;margin-top:10px}.dl-qrimg{background:#fff;padding:8px;border-radius:14px}
+.install-card{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px;border-radius:16px;border:2px solid transparent;color:#d8fbf6;
+background:linear-gradient(#0a3f40,#0a3f40) padding-box,linear-gradient(100deg,#facc15,#2dd4bf,#34d399) border-box;animation:glow 2.6s infinite}
+.install-card .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#a3e635,#14b8a6);color:#062a28;font-size:20px;font-weight:800}
+.install-card b{display:block;font-size:18px}.install-card small{color:#5eead4}
+.dl-step p{margin:0;font-size:15px}

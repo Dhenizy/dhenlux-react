@@ -1,4 +1,5 @@
-export type Shop = { name: string; bank: string };
+export type Shop = { name: string; days: number; bankName: string; acct: string; acctName: string };
+export const bankText = (s: Shop) => [s.bankName, s.acct, s.acctName].map(x => x.trim()).filter(Boolean).join("\n");
 type O = { id: number; name: string; phone: string; total: number; paid: number; due: string; time: string };
 
 const money = (v: number) => "₦" + v.toLocaleString("en-NG");
@@ -34,7 +35,7 @@ export function readyMsg(o: O, s: Shop): string {
   let m = `Hello ${o.name}, your clothes (order #${o.id}) are ready for pickup at ${sign(s)}.`;
   if (bal > 0) {
     m += ` Balance to pay: ${money(bal)}.`;
-    if (s.bank.trim()) m += `\n\nPayment details:\n${s.bank.trim()}`;
+    if (bankText(s)) m += `\n\nPayment details:\n${bankText(s)}`;
   } else m += " Everything is fully paid.";
   return m + `\n\nThank you for choosing ${sign(s)}.`;
 }
@@ -45,3 +46,10 @@ export function rescheduleMsg(o: O, s: Shop, oldWhen: string): string {
     (oldWhen ? ` from ${oldWhen}` : "") + (now ? ` to ${now}` : "") +
     `. Sorry for any inconvenience, and thank you for your patience.\n\n${sign(s)}`;
 }
+
+export function balanceMsg(o: O, s: Shop): string {
+  const bal = o.total - o.paid;
+  return `Hello ${o.name}, a gentle reminder that ${money(bal)} is outstanding on order #${o.id} at ${sign(s)}.` +
+    (bankText(s) ? `\n\nPayment details:\n${bankText(s)}` : "") + "\n\nThank you.";
+}
+export const thanksMsg = (o: O, s: Shop) => `Thank you ${o.name} for choosing ${sign(s)}. We appreciate your business and hope to serve you again!`;
