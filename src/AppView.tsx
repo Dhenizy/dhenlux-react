@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { promptInstall } from "./install";
 import Accordion from "./Accordion";
+import Icon from "./Icon";
 import { link, readyMsg, rescheduleMsg, balanceMsg, thanksMsg, fmtWhen, type Shop } from "./wa";
 
 type Price = { n: string; p: number };
@@ -179,7 +180,7 @@ async function setAlarm(o: Order) {
 
 function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: Shop; onChange: (id: number, p: Partial<Order>) => void; onDelete: (id: number) => void }) {
   const [q, setQ] = useState(""); const [flt, setFlt] = useState<"active" | St>("active");
-    const [quick, setQuick] = useState<number | null>(null); const [ext, setExt] = useState<number | null>(null);
+  const [quick, setQuick] = useState<number | null>(null); const [ext, setExt] = useState<number | null>(null);
   const [d, setD] = useState(""); const [t, setT] = useState("");
   const now = Date.now(); const day0 = new Date().setHours(0, 0, 0, 0);
   const sts = orders.map(o => stOf(o, now));
@@ -193,10 +194,12 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
     window.open(u, "_blank", "noopener"); onChange(o.id, { messaged: true }); return true;
   };
   const filters: ("active" | St)[] = ["active", "progress", "ready", "collected", "cancelled"];
+  const shortDate = (o: Order) => new Date(`${o.due}T00:00`).toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "short" });
+  const shortTime = (o: Order) => (o.time ? ` · ${new Date(`${o.due}T${o.time}`).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" })}` : "");
   return (
     <>
       <section className="dl-panel-card bz">
-        <input className="ctl" placeholder="Search name, phone or ticket" value={q} onChange={e => setQ(e.target.value)} aria-label="Search orders" />
+        <div className="dl-search"><Icon n="search" size={22} /><input className="ctl" placeholder="Search name, phone or ticket" value={q} onChange={e => setQ(e.target.value)} aria-label="Search orders" /></div>
         <div className="dl-filters">
           {filters.map(f => <button key={f} className={flt === f ? "dl-filter on" : "dl-filter"} onClick={() => setFlt(f)}>{f === "active" ? "All active" : LABEL[f]}<i>{count(f)}</i></button>)}
         </div>
@@ -204,24 +207,33 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
       {!shown.length && <section className="dl-panel-card bz"><p className="mut">{orders.length ? "No orders match." : "No orders yet. Tap “+ New order” to add your first one."}</p></section>}
       {shown.map(o => {
         const s = stOf(o, now); const bal = o.total - o.paid; const late = s === "ready" && timeOf(o) < day0;
-        const cls = s === "collected" ? "is-collected" : s === "cancelled" ? "is-cancel" : late ? "is-overdue" : s === "ready" ? "is-ready" : "";
+        const cls = s === "collected" ? "is-collected" : s === "cancelled" ? "is-cancel" : late ? "is-overdue" : s === "ready" ? "is-warn" : "";
         return (
           <article key={o.id} className={`dl-order bz md ${cls}`}>
-            <div className="dl-row top"><div><b><span className="dl-id">#{o.id}</span> {o.name}</b><small className="mut num">{o.phone}</small></div>
-              <div className="dl-stack"><span className="dl-pill">{late ? "Overdue · Ready" : LABEL[s]}</span>{o.messaged && <span className="dl-pill ok">✓✓ Message went</span>}</div></div>
-            <p className="mut">{o.items.map(c => `${c.q} ${c.n}`).join(", ")}</p>
+            <div className="dl-oh">
+              <span className="dl-id">#{o.id}</span>
+              <div className="dl-who"><b>{o.name}</b><small className="mut num">{o.phone}</small></div>
+              <div className="dl-stack">
+                <span className={`dl-pill st-${late ? "late" : s}`}>{late ? "Overdue · Ready" : LABEL[s]}</span>
+                {o.messaged && <span className="dl-pill ok"><Icon n="checks" size={16} /> Message went</span>}
+              </div>
+            </div>
+            <p className="dl-items">{o.items.map(c => `${c.q} ${c.n}`).join(", ")}</p>
             <div className="dl-money"><div><small>Total</small><b className="num">{N(o.total)}</b></div><div><small>Paid</small><b className="num">{N(o.paid)}</b></div><div><small>Owed</small><b className={bal > 0 ? "num owes" : "num"}>{N(bal)}</b></div></div>
-            {o.due && <p className="dl-when">🕒 Pickup: <b>{fmtWhen(o.due, o.time)}</b>{live(s) && timeOf(o) < now ? " (Past due)" : ""}</p>}
+            {o.due && <p className="dl-when"><Icon n="clock" size={20} /> Pickup: <b>{shortDate(o)}</b>{shortTime(o)}{live(s) && timeOf(o) < now ? " (Past due)" : ""}</p>}
             {live(s) && (
               <div className="dl-actions">
-                <button className="btn pri" onClick={() => onChange(o.id, { collected: true, paid: o.total })}>✓ Collected & paid</button>
-                {bal > 0 && <button className="btn" onClick={() => { const v = digits(prompt(`Amount paid (owed ${N(bal)})`) || ""); if (v > 0) onChange(o.id, { paid: Math.min(o.total, o.paid + v) }); }}>💵 Record payment</button>}
-                <button className="btn" onClick={() => setQuick(quick === o.id ? null : o.id)}>⚡ Quick message</button>
-                <button className="btn wa" onClick={() => send(o, readyMsg(o, shop))}>{o.messaged ? "✓✓ WhatsApp again" : "💬 Message ready"}</button>
+                <button className="btn pri" onClick={() => onChange(o.id, { collected: true, paid: o.total })}><Icon n="check" /> Collected & paid</button>
+                {bal > 0 && <button className="btn" onClick={() => { const v = digits(prompt(`Amount paid (owed ${N(bal)})`) || ""); if (v > 0) onChange(o.id, { paid: Math.min(o.total, o.paid + v) }); }}><Icon n="cash" /> Record payment</button>}
+                <button className="btn q" onClick={() => setQuick(quick === o.id ? null : o.id)}><Icon n="bolt" /> Quick message</button>
+                <button className="btn wa" onClick={() => send(o, readyMsg(o, shop))}><Icon n={o.messaged ? "checks" : "chat"} /> {o.messaged ? "WhatsApp again" : "Message ready"}</button>
                 <button className="btn" onClick={() => { setExt(o.id); setD(o.due); setT(o.time); }}>⏳ Extend date</button>
-                <button className="btn" onClick={() => setAlarm(o)}>⏰ Phone alarm</button>
+                <button className="btn" onClick={() => setAlarm(o)}><Icon n="clock" /> Phone alarm</button>
                 <button className="btn" onClick={() => (o.due ? icsFile(o) : alert("Set a pickup date first."))}>📅 Add to calendar</button>
+                <button className="btn" onClick={() => confirm(`Cancel order #${o.id}?`) && onChange(o.id, { cancelled: true })}><Icon n="ban" /> Cancel order</button>
+                <button className="btn danger" onClick={() => confirm(`Delete order #${o.id}? Its number will not be reused.`) && onDelete(o.id)}><Icon n="trash" /> Delete</button>
               </div>)}
+            {!live(s) && <div className="dl-actions"><button className="btn danger" onClick={() => confirm(`Delete order #${o.id}? Its number will not be reused.`) && onDelete(o.id)}><Icon n="trash" /> Delete</button></div>}
             {quick === o.id && <div className="dl-resched dl-actions">
               <button className="btn sm" onClick={() => send(o, readyMsg(o, shop))}>Ready for pickup</button>
               {bal > 0 && <button className="btn sm" onClick={() => send(o, balanceMsg(o, shop))}>Balance reminder</button>}
@@ -233,10 +245,6 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
                 const old = fmtWhen(o.due, o.time); onChange(o.id, { due: d, time: t, messaged: false }); setExt(null);
                 if (o.phone) send(o, rescheduleMsg({ ...o, due: d, time: t }, shop, old));
               }}>Save & message customer</button><button className="btn sm" onClick={() => setExt(null)}>Cancel</button></div></div>}
-            <div className="dl-actions">
-              {live(s) && <button className="btn" onClick={() => confirm(`Cancel order #${o.id}?`) && onChange(o.id, { cancelled: true })}>⊘ Cancel order</button>}
-              <button className="btn danger" onClick={() => confirm(`Delete order #${o.id}? Its number will not be reused.`) && onDelete(o.id)}>🗑 Delete</button>
-            </div>
           </article>
         );
       })}
@@ -264,6 +272,9 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
   const shop: Shop = { ...DEF_SHOP, ...shopRaw, name: shopRaw.name || DEF_SHOP.name };
   const [next, setNext] = usePersist<number>("dl-next", 1); // ticket numbers only go up
   const [online, setOnline] = useState(navigator.onLine); const [awake, setAwake] = useState(false); const lock = useRef<any>(null);
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  const [hideBn, setHideBn] = useState(() => sessionStorage.getItem("dl-hide-install") === "1");
+  const standalone = matchMedia("(display-mode: standalone)").matches;
   useEffect(() => {
     const a = () => setOnline(true), b = () => setOnline(false);
     addEventListener("online", a); addEventListener("offline", b);
@@ -289,17 +300,24 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
         <div className="dl-head-top"><img src="/icon-512.png" alt="Dhenlux" className="dl-logo-img" /><div><h1>{shop.name}</h1>
           <small className="mut">{new Date().toLocaleDateString("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</small></div></div>
         <div className="dl-chips2">
-          <span className={online ? "chip ok" : "chip bad"}>{online ? "● Online" : "● Offline"}</span>
-          <button className="chip" onClick={toggleAwake}>🔔 Alarms · {awake ? "Awake" : "Sleep"}</button>
-          <button className="chip" onClick={onTheme}>◐ Theme</button>
-          <button className="chip pri" onClick={promptInstall}>⬇ Install app</button>
-          <a className="chip" href="#">← Home</a>
+          <span className={online ? "chip ok" : "chip bad"}><Icon n="wifi" />{online ? "Online" : "Offline"}</span>
+          <button className="chip q" onClick={toggleAwake}><Icon n="bell" />Alarms · {awake ? "Awake" : "Sleep"}</button>
+          <button className="chip" onClick={() => { onTheme(); setTheme(t => (t === "light" ? "dark" : "light")); }}><Icon n={theme === "light" ? "moon" : "sun"} />{theme === "light" ? "Dark" : "Light"}</button>
+          <button className="chip pri" onClick={promptInstall}><Icon n="down" />Install app</button>
+          <a className="chip" href="#"><Icon n="back" />Home</a>
         </div>
       </section>
+      {!standalone && !hideBn && (
+        <section className="bz md dl-bn">
+          <div className="dl-bn-h"><Icon n="ext" size={24} /><div><b>Install Dhenlux on your phone</b>
+            <p className="mut">Add Dhenlux to your home screen for quick access and offline use. Phone alarms ring while the app is open.</p></div></div>
+          <div className="dl-actions"><button className="btn pri" onClick={promptInstall}><Icon n="ext" /> Open & install app</button>
+            <button className="btn" aria-label="Dismiss" onClick={() => { sessionStorage.setItem("dl-hide-install", "1"); setHideBn(true); }}><Icon n="x" /></button></div>
+        </section>)}
       <div className="dl-stats3">
         <div className="bz md"><small>In progress</small><b className="num">{act.length - ready}</b></div>
         <div className="bz md is-warn"><small>Ready to collect</small><b className="num">{ready}</b></div>
-        <div className="bz md is-overdue wide"><b className="num owes">{N(owed)}</b><small>Owed by customers</small></div>
+        <div className="bz md is-overdue wide"><b className="num owes">{N(owed)}</b><span>Owed by customers</span></div>
       </div>
       <nav className="dl-seg bz sm">
         {tabs.map(([t, l]) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{l}</button>)}
