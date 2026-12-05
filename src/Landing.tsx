@@ -1,29 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { promptInstall } from "./install";
 
 const WA = "2347038724718";
 const wa = (t: string) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const N = (v: number) => "₦" + v.toLocaleString("en-NG");
-
-// Decorative sample ticket pattern (not a scannable code).
-function SampleQR() {
-  const cells = useMemo(() => {
-    let s = 7; const out: boolean[] = [];
-    for (let i = 0; i < 441; i++) { s = (s * 9301 + 49297) % 233280; out.push(s / 233280 > 0.5); }
-    return out;
-  }, []);
-  const finder = (x: number, y: number) => (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-  return (
-    <svg viewBox="0 0 21 21" className="dl-qr" role="img" aria-label="Sample QR ticket">
-      <rect width="21" height="21" fill="#fff" />
-      {cells.map((on, i) => { const x = i % 21, y = Math.floor(i / 21);
-        return on && !finder(x, y) ? <rect key={i} x={x} y={y} width="1" height="1" fill="#0e1a1d" /> : null; })}
-      {[[0, 0], [14, 0], [0, 14]].map(([x, y]) => (
-        <g key={`${x}${y}`}><rect x={x} y={y} width="7" height="7" fill="#0e1a1d" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#fff" />
-          <rect x={x + 2} y={y + 2} width="3" height="3" fill="#0e1a1d" /></g>))}
-    </svg>
-  );
-}
 
 export default function Landing({ onTheme }: { onTheme: () => void }) {
   const url = location.href.split("#")[0];
@@ -49,7 +29,7 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
             <h1>Run your dry-cleaning shop without the notebook</h1>
             <p className="lede">Log orders, send WhatsApp ready alerts, and see exactly who still owes you.</p>
             <ul className="dl-chips">
-              {["✓ Works offline", "💬 WhatsApp ready", "💰 Track who owes", "📱 QR tickets"].map((c, i) =>
+              {["✓ Works offline", "💬 WhatsApp ready", "💰 Track who owes"].map((c, i) =>
                 <li key={c} style={{ animationDelay: `${0.15 * i}s` }}>{c}</li>)}
             </ul>
             <div className="dl-cta">
@@ -87,15 +67,6 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
         <div className="dl-steps">
           {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer\u2019s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
             <div className="bz md dl-step" key={t}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
-        </div>
-
-        <h2>Fast QR pickup tickets</h2>
-        <div className="bz dl-qr-card">
-          <div>
-            <ol className="dl-feat"><li>Create a ticket when the clothes come in.</li><li>Print or send the QR to the customer.</li><li>Search the ticket number at pickup to see the order and balance.</li></ol>
-            <div className="dl-cta-row"><a className="btn pri" href="#app">Create QR ticket in app</a></div>
-          </div>
-          <div className="dl-ticket bz md"><SampleQR /><b>#1 · Joy</b><span>6 Duvet · Pickup Today</span><em className="red num">Owes {N(15000)}</em></div>
         </div>
 
         <h2>Time saved calculator</h2>

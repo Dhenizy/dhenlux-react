@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import QRCode from "qrcode";
 import { promptInstall } from "./install";
 import Accordion from "./Accordion";
 import { link, readyMsg, rescheduleMsg, balanceMsg, thanksMsg, fmtWhen, type Shop } from "./wa";
@@ -162,29 +161,6 @@ function ShopPanel({ shop, set }: { shop: Shop; set: (p: Partial<Shop>) => void 
   );
 }
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="dl-modal" onClick={onClose}>
-      <div className="bz dl-modal-card" onClick={e => e.stopPropagation()}>
-        <div className="dl-row"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close">✕</button></div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function QrTicket({ o }: { o: Order }) {
-  const [src, setSrc] = useState("");
-  useEffect(() => { QRCode.toDataURL(`DLX#${o.id}`, { margin: 1, width: 240 }).then(setSrc); }, [o.id]);
-  return (
-    <div className="dl-ticket">
-      {src && <img src={src} width={220} height={220} alt={`QR ticket for order ${o.id}`} className="dl-qrimg" />}
-      <b>#{o.id} · {o.name}</b><span className="mut">{o.items.map(c => `${c.q} ${c.n}`).join(", ")}</span>
-      <span className="num">{N(o.total)}</span>
-    </div>
-  );
-}
-
 function icsFile(o: Order) {
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const st = new Date(`${o.due}T${o.time || "09:00"}`); const en = new Date(st.getTime() + 30 * 6e4);
@@ -203,8 +179,7 @@ async function setAlarm(o: Order) {
 
 function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: Shop; onChange: (id: number, p: Partial<Order>) => void; onDelete: (id: number) => void }) {
   const [q, setQ] = useState(""); const [flt, setFlt] = useState<"active" | St>("active");
-  const [guide, setGuide] = useState(false); const [qr, setQr] = useState<Order | null>(null);
-  const [quick, setQuick] = useState<number | null>(null); const [ext, setExt] = useState<number | null>(null);
+    const [quick, setQuick] = useState<number | null>(null); const [ext, setExt] = useState<number | null>(null);
   const [d, setD] = useState(""); const [t, setT] = useState("");
   const now = Date.now(); const day0 = new Date().setHours(0, 0, 0, 0);
   const sts = orders.map(o => stOf(o, now));
@@ -222,7 +197,6 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
     <>
       <section className="dl-panel-card bz">
         <input className="ctl" placeholder="Search name, phone or ticket" value={q} onChange={e => setQ(e.target.value)} aria-label="Search orders" />
-        <div className="dl-actions"><button className="btn" onClick={() => setGuide(true)}>? QR guide</button></div>
         <div className="dl-filters">
           {filters.map(f => <button key={f} className={flt === f ? "dl-filter on" : "dl-filter"} onClick={() => setFlt(f)}>{f === "active" ? "All active" : LABEL[f]}<i>{count(f)}</i></button>)}
         </div>
@@ -260,15 +234,12 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
                 if (o.phone) send(o, rescheduleMsg({ ...o, due: d, time: t }, shop, old));
               }}>Save & message customer</button><button className="btn sm" onClick={() => setExt(null)}>Cancel</button></div></div>}
             <div className="dl-actions">
-              <button className="btn" onClick={() => setQr(o)}>▦ QR ticket</button>
               {live(s) && <button className="btn" onClick={() => confirm(`Cancel order #${o.id}?`) && onChange(o.id, { cancelled: true })}>⊘ Cancel order</button>}
               <button className="btn danger" onClick={() => confirm(`Delete order #${o.id}? Its number will not be reused.`) && onDelete(o.id)}>🗑 Delete</button>
             </div>
           </article>
         );
       })}
-      {qr && <Modal title="QR ticket" onClose={() => setQr(null)}><QrTicket o={qr} /></Modal>}
-      {guide && <Modal title="QR guide" onClose={() => setGuide(false)}><ol className="dl-feat"><li>Open an order and tap “QR ticket”.</li><li>Show or screenshot the code and send it to the customer.</li><li>At pickup, search the ticket number to find the order quickly.</li></ol></Modal>}
     </>
   );
 }
