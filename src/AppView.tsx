@@ -1,10 +1,11 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import Accordion from "./Accordion";
+import { link, readyMsg, rescheduleMsg, fmtWhen, type Shop } from "./wa";
 
 type Price = { n: string; p: number };
 type Line = Price & { q: number };
 type Order = { id: number; name: string; phone: string; items: Line[]; total: number; paid: number;
-  due: string; time: string; notes: string; collected: boolean };
+  due: string; time: string; notes: string; collected: boolean; messaged?: boolean };
 
 const DEFAULT_PRICES: Price[] = [
   { n: "Shirt", p: 500 }, { n: "Trousers", p: 700 }, { n: "Suit (2-piece)", p: 2500 },
@@ -137,9 +138,29 @@ function NewOrder({ prices, onSave }: { prices: Price[]; onSave: (o: Omit<Order,
   );
 }
 
-function Orders({ orders, onCollect }: { orders: Order[]; onCollect: (id: number) => void }) {
-  if (!orders.length) return <section className="dl-panel-card bz"><h2>Orders</h2><p className="mut">No orders yet. Tap “New order” to add one.</p></section>;
+function ShopPanel({ shop, setShop }: { shop: Shop; setShop: Dispatch<SetStateAction<Shop>> }) {
+  return (
+    <section className="dl-panel-card bz">
+      <h2>Shop details</h2>
+      <p className="mut">Used in the WhatsApp messages you send to customers.</p>
+      <label>Shop name<input className="ctl" value={shop.name} onChange={e => setShop({ ...shop, name: e.target.value })} /></label>
+      <label>Bank details (shown when a balance is owed)
+        <textarea className="ctl area" rows={3} placeholder="Bank, account number, account name" value={shop.bank}
+          onChange={e => setShop({ ...shop, bank: e.target.value })} /></label>
+    </section>
+  );
+}
+
+function Orders({ orders, shop, onChange }: { orders: Order[]; shop: Shop; onChange: (id: number, patch: Partial<Order>) => void }) {
+  const [edit, setEdit] = useState<number | null>(null);
+  const [d, setD] = useState(""); const [t, setT] = useState("");
+  if (!orders.length) return <section className="dl-panel-card bz"><h2>Orders</h2><p className="mut">No orders yet. Tap “New order” to add your first one.</p></section>;
   const now = Date.now();
+  const send = (o: Order, text: string) => {
+    const u = link(o.phone, text);
+    if (!u) { alert("Add a phone number for this customer first."); return false; }
+    window.open(u, "_blank", "noopener"); return true;
+  };
   return (
     <>
       {orders.map(o => {
@@ -151,8 +172,31 @@ function Orders({ orders, onCollect }: { orders: Order[]; onCollect: (id: number
           <article key={o.id} className={`dl-order bz md ${cls}`}>
             <div className="dl-row"><b>#{o.id} · {o.name}</b><span className="dl-pill">{o.collected ? "Collected" : ready ? "Ready" : "In progress"}</span></div>
             <p className="mut">{o.items.map(c => `${c.q} ${c.n}`).join(", ")}</p>
-            <div className="dl-row"><span className="num">{N(o.total)}{bal > 0 && !o.collected && <em className="owes"> · owes {N(bal)}</em>}</span>
-              {!o.collected && <button className="btn pri sm" onClick={() => onCollect(o.id)}>Collected{bal > 0 ? " & paid" : ""}</button>}</div>
+            {o.due && <p className="dl-when">📅 {fmtWhen(o.due, o.time)}</p>}
+            <div className="dl-row"><span className="num dl-amt">{N(o.total)}{bal > 0 && !o.collected && <em className="owes"> · owes {N(bal)}</em>}</span>
+              {o.messaged && !o.collected && <small className="grn">✓✓ Customer messaged</small>}</div>
+            {!o.collected && (
+              <div className="dl-actions">
+                <button className="btn sm wa" onClick={() => { if (send(o, readyMsg(o, shop))) onChange(o.id, { messaged: true }); }}>💬 Message ready</button>
+                <button className="btn sm" onClick={() => { setEdit(o.id); setD(o.due); setT(o.time); }}>📅 Change date</button>
+                <button className="btn pri sm" onClick={() => onChange(o.id, { collected: true, paid: o.total })}>Collected{bal > 0 ? " & paid" : ""}</button>
+              </div>)}
+            {edit === o.id && (
+              <div className="dl-resched">
+                <div className="dl-two">
+                  <label>New date<input className="ctl" type="date" value={d} onChange={e => setD(e.target.value)} /></label>
+                  <label>New time<input className="ctl" type="time" value={t} onChange={e => setT(e.target.value)} /></label>
+                </div>
+                <div className="dl-actions">
+                  <button className="btn pri sm" disabled={!d} onClick={() => {
+                    const old = fmtWhen(o.due, o.time);
+                    onChange(o.id, { due: d, time: t, messaged: false });
+                    setEdit(null);
+                    if (o.phone) send(o, rescheduleMsg({ ...o, due: d, time: t }, shop, old));
+                  }}>Save & message customer</button>
+                  <button className="btn sm" onClick={() => setEdit(null)}>Cancel</button>
+                </div>
+              </div>)}
           </article>
         );
       })}
@@ -164,6 +208,7 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
   const [tab, setTab] = useState<"orders" | "new" | "prices">("orders");
   const [prices, setPrices] = usePersist<Price[]>("dl-prices", DEFAULT_PRICES);
   const [orders, setOrders] = usePersist<Order[]>("dl-orders", []);
+  const [shop, setShop] = usePersist<Shop>("dl-shop", { name: "", bank: "" });
   const [next, setNext] = usePersist<number>("dl-next", 1); // ticket numbers only go up
   const save = (o: Omit<Order, "id">) => {
     const id = Math.max(next, ...orders.map(x => x.id + 1));
@@ -183,11 +228,11 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
       <nav className="dl-tabs">
         {(["orders", "new", "prices"] as const).map(t => (
           <button key={t} className={tab === t ? "btn pri" : "btn"} onClick={() => setTab(t)}>
-            {t === "orders" ? "Orders" : t === "new" ? "New order" : "Prices"}</button>))}
+            <span className="tab-ic">{t === "orders" ? "📋" : t === "new" ? "➕" : "🏷️"}</span>{t === "orders" ? "Orders" : t === "new" ? "New order" : "Prices"}</button>))}
       </nav>
-      {tab === "orders" && <Orders orders={orders} onCollect={id => setOrders(l => l.map(o => (o.id === id ? { ...o, collected: true, paid: o.total } : o)))} />}
+      {tab === "orders" && <Orders orders={orders} shop={shop} onChange={(id, patch) => setOrders(l => l.map(o => (o.id === id ? { ...o, ...patch } : o)))} />}
       {tab === "new" && <NewOrder prices={prices} onSave={save} />}
-      {tab === "prices" && <PricesPanel prices={prices} setPrices={setPrices} />}
+      {tab === "prices" && <><PricesPanel prices={prices} setPrices={setPrices} /><ShopPanel shop={shop} setShop={setShop} /></>}
     </div>
   );
 }
