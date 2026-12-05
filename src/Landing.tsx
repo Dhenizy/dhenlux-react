@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { promptInstall } from "./install";
 
 const WA = "2347038724718";
@@ -11,6 +11,13 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
   const [orders, setOrders] = useState(20); const [mins, setMins] = useState(3);
   const monthly = (orders * mins * 26) / 60, daily = (orders * mins) / 60;
   const copy = () => navigator.clipboard?.writeText(url).then(() => setMsg("Link copied."), () => setMsg(url));
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".rv");
+    if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+    els.forEach(e => io.observe(e));
+    return () => io.disconnect();
+  }, []);
   const share = "Try Dhenlux, a simple app for dry-cleaning shops: ";
 
   return (
@@ -63,17 +70,17 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
       </section>
 
       <main className="dl-main">
-        <h2>How it works in 4 steps</h2><p className="mut">Built for busy Nigerian dry-cleaning counters \u2014 works right in your browser, even when network drops.</p>
+        <h2 className="rv">How it works in 4 steps</h2><p className="mut rv">Built for busy Nigerian dry-cleaning counters \u2014 works right in your browser, even when network drops.</p>
         <div className="dl-steps">
           {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer\u2019s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
-            <div className="bz md dl-step" key={t}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
+            <div className="bz md dl-step rv" key={t} style={{ transitionDelay: `${i * 0.12}s` }}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
         </div>
 
-        <h2>Time saved calculator</h2>
-        <div className="bz dl-calc">
+        <h2 className="rv">Time saved calculator</h2>
+        <div className="bz dl-calc rv">
           <label>Orders per day<input className="ctl num" type="number" min={0} value={orders} onChange={e => setOrders(Math.max(0, +e.target.value || 0))} /></label>
           <label>Minutes saved per order<input className="ctl num" type="number" min={0} value={mins} onChange={e => setMins(Math.max(0, +e.target.value || 0))} /></label>
-          <p className="result"><b className="num">{monthly.toFixed(1)} hrs</b> saved each month · <span className="num">{daily.toFixed(1)} hrs</span> a day</p>
+          <p className="result" key={monthly + "-" + daily}><b className="num">{monthly.toFixed(1)} hrs</b> saved each month · <span className="num">{daily.toFixed(1)} hrs</span> a day</p>
           <a className="btn pri full" href="#app">Open Dhenlux now</a>
         </div>
       </main>
