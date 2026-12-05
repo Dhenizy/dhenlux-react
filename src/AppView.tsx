@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import QRCode from "qrcode";
 import { promptInstall } from "./install";
 import Accordion from "./Accordion";
@@ -173,31 +173,6 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function Scanner({ onCode }: { onCode: (v: string) => void }) {
-  const vid = useRef<HTMLVideoElement>(null); const cb = useRef(onCode); cb.current = onCode;
-  const [err, setErr] = useState("");
-  useEffect(() => {
-    let stop = false; let stream: MediaStream | undefined;
-    (async () => {
-      try {
-        const BD = (window as any).BarcodeDetector;
-        if (!BD) { setErr("This browser can't scan QR codes. Use Chrome, or search by order number."); return; }
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (vid.current) { vid.current.srcObject = stream; await vid.current.play(); }
-        const det = new BD({ formats: ["qr_code"] });
-        const tick = async () => {
-          if (stop || !vid.current) return;
-          try { const r = await det.detect(vid.current); if (r[0]) { cb.current(r[0].rawValue); return; } } catch { /* retry */ }
-          setTimeout(tick, 250);
-        };
-        tick();
-      } catch { setErr("Camera permission is needed to scan."); }
-    })();
-    return () => { stop = true; stream?.getTracks().forEach(t => t.stop()); };
-  }, []);
-  return err ? <p className="mut">{err}</p> : <video ref={vid} className="dl-video" playsInline muted />;
-}
-
 function QrTicket({ o }: { o: Order }) {
   const [src, setSrc] = useState("");
   useEffect(() => { QRCode.toDataURL(`DLX#${o.id}`, { margin: 1, width: 240 }).then(setSrc); }, [o.id]);
@@ -228,7 +203,7 @@ async function setAlarm(o: Order) {
 
 function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: Shop; onChange: (id: number, p: Partial<Order>) => void; onDelete: (id: number) => void }) {
   const [q, setQ] = useState(""); const [flt, setFlt] = useState<"active" | St>("active");
-  const [scan, setScan] = useState(false); const [guide, setGuide] = useState(false); const [qr, setQr] = useState<Order | null>(null);
+  const [guide, setGuide] = useState(false); const [qr, setQr] = useState<Order | null>(null);
   const [quick, setQuick] = useState<number | null>(null); const [ext, setExt] = useState<number | null>(null);
   const [d, setD] = useState(""); const [t, setT] = useState("");
   const now = Date.now(); const day0 = new Date().setHours(0, 0, 0, 0);
@@ -242,13 +217,12 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
     if (!u) { alert("Add a phone number for this customer first."); return false; }
     window.open(u, "_blank", "noopener"); onChange(o.id, { messaged: true }); return true;
   };
-  const onScan = useCallback((v: string) => { const m = /DLX#(\d+)/.exec(v); setQ(m ? `#${m[1]}` : v); setFlt("active"); setScan(false); }, []);
   const filters: ("active" | St)[] = ["active", "progress", "ready", "collected", "cancelled"];
   return (
     <>
       <section className="dl-panel-card bz">
         <input className="ctl" placeholder="Search name, phone or ticket" value={q} onChange={e => setQ(e.target.value)} aria-label="Search orders" />
-        <div className="dl-actions"><button className="btn pri" onClick={() => setScan(true)}>▦ Scan QR code</button><button className="btn" onClick={() => setGuide(true)}>? QR guide</button></div>
+        <div className="dl-actions"><button className="btn" onClick={() => setGuide(true)}>? QR guide</button></div>
         <div className="dl-filters">
           {filters.map(f => <button key={f} className={flt === f ? "dl-filter on" : "dl-filter"} onClick={() => setFlt(f)}>{f === "active" ? "All active" : LABEL[f]}<i>{count(f)}</i></button>)}
         </div>
@@ -293,9 +267,8 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
           </article>
         );
       })}
-      {scan && <Modal title="Scan QR ticket" onClose={() => setScan(false)}><Scanner onCode={onScan} /></Modal>}
       {qr && <Modal title="QR ticket" onClose={() => setQr(null)}><QrTicket o={qr} /></Modal>}
-      {guide && <Modal title="QR guide" onClose={() => setGuide(false)}><ol className="dl-feat"><li>Open an order and tap “QR ticket”.</li><li>Show or send the code to the customer.</li><li>At pickup, tap “Scan QR code” and point the camera at it.</li><li>The order opens straight away so you can tap “Collected & paid”.</li></ol></Modal>}
+      {guide && <Modal title="QR guide" onClose={() => setGuide(false)}><ol className="dl-feat"><li>Open an order and tap “QR ticket”.</li><li>Show or screenshot the code and send it to the customer.</li><li>At pickup, search the ticket number to find the order quickly.</li></ol></Modal>}
     </>
   );
 }

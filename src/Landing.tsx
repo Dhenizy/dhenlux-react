@@ -41,7 +41,6 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
           <a className="dl-brand" href="#"><img className="dl-logo-img" src="/icon-512.png" alt="" />Dhenlux</a>
           <div className="dl-nav-r">
             <button className="link" onClick={onTheme}>Alerts</button>
-            <a className="link" href="#app">Scan QR</a>
             <a className="dl-pill-btn" href="#app">Open app</a>
           </div>
         </nav>
@@ -93,8 +92,8 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
         <h2>Fast QR pickup tickets</h2>
         <div className="bz dl-qr-card">
           <div>
-            <ol className="dl-feat"><li>Create a ticket when the clothes come in.</li><li>Print or send the QR to the customer.</li><li>Scan at pickup to see the order and balance.</li></ol>
-            <div className="dl-cta-row"><a className="btn" href="#app">Scan a QR code</a><a className="btn pri" href="#app">Create QR ticket in app</a></div>
+            <ol className="dl-feat"><li>Create a ticket when the clothes come in.</li><li>Print or send the QR to the customer.</li><li>Search the ticket number at pickup to see the order and balance.</li></ol>
+            <div className="dl-cta-row"><a className="btn pri" href="#app">Create QR ticket in app</a></div>
           </div>
           <div className="dl-ticket bz md"><SampleQR /><b>#1 · Joy</b><span>6 Duvet · Pickup Today</span><em className="red num">Owes {N(15000)}</em></div>
         </div>
