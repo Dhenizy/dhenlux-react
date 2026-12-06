@@ -34,7 +34,6 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
         </nav>
         <div className="dl-hero-grid">
           <div>
-            <span className="dl-badge"><i />Built for Nigerian dry-cleaning shops</span>
             <h1>Run your dry-cleaning shop <span className="grad">without the notebook</span></h1>
             <p className="lede">Log orders, send WhatsApp ready alerts, and see exactly who still owes you.</p>
             <ul className="dl-chips">
@@ -75,9 +74,9 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
       <div className="dl-marquee" aria-hidden><div>{[...Array(2)].flatMap((_, k) => ["Order tickets", "Naira prices", "WhatsApp ready alerts", "Who owes you", "Phone alarms", "Works offline", "Install like an app"].map(w => <span key={`${k}${w}`}>{w}</span>))}</div></div>
 
       <main className="dl-main">
-        <h2 className="rv">How it works in 4 steps</h2><p className="mut rv">Built for busy Nigerian dry-cleaning counters \u2014 works right in your browser, even when network drops.</p>
+        <h2 className="rv">How it works in 4 steps</h2><p className="mut rv">Works right in your browser, even when the network drops.</p>
         <div className="dl-steps">
-          {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer\u2019s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
+          {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer’s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
             <div className="bz md dl-step rv" key={t} style={{ transitionDelay: `${i * 0.12}s` }}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
         </div>
 
@@ -96,8 +95,14 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
           <p className="result" key={monthly + "-" + daily}><b className="num">{monthly.toFixed(1)} hrs</b> saved each month · <span className="num">{daily.toFixed(1)} hrs</span> a day</p>
           <a className="btn pri full" href="#app">Open Dhenlux now</a>
         </div>
+        <div className="dl-final rv">
+          <h2>Ready to ditch the notebook?</h2>
+          <p>Set up in a minute. Free to start. Works on any phone.</p>
+          <a className="cta-white" href="#app">Start free <i className="nudge">→</i></a>
+        </div>
       </main>
 
+      <a className="dl-sticky" href="#app">Start free <i className="nudge">→</i></a>
       <footer className="dl-footer">
         <a className="dl-brand" href="#"><img className="dl-logo-img" src="/icon-512.png" alt="" />Dhenlux</a>
         <div><a href="#app">Open app</a><a href={wa("Hello Dhenlux")} target="_blank" rel="noopener">WhatsApp</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
