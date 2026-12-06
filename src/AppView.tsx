@@ -204,7 +204,8 @@ function Orders({ orders, shop, onChange, onDelete }: { orders: Order[]; shop: S
           {filters.map(f => <button key={f} className={flt === f ? "dl-filter on" : "dl-filter"} onClick={() => setFlt(f)}>{f === "active" ? "All active" : LABEL[f]}<i>{count(f)}</i></button>)}
         </div>
       </section>
-      {!shown.length && <section className="dl-panel-card bz"><p className="mut">{orders.length ? "No orders match." : "No orders yet. Tap “+ New order” to add your first one."}</p></section>}
+      {!shown.length && <section className="dl-empty bz"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 7a2.5 2.5 0 1 0-2.5-2.5M12 7v2.2M3 17.5 12 9.2l9 8.3a1 1 0 0 1-.7 1.7H3.7a1 1 0 0 1-.7-1.7z" /></svg>
+        <b>{orders.length ? "No orders match" : "No orders yet"}</b><p className="mut">{orders.length ? "Try another filter or search." : "Tap “+ New order” to add your first ticket."}</p></section>}
       {shown.map(o => {
         const s = stOf(o, now); const bal = o.total - o.paid; const late = s === "ready" && timeOf(o) < day0;
         const cls = s === "collected" ? "is-collected" : s === "cancelled" ? "is-cancel" : late ? "is-overdue" : s === "ready" ? "is-warn" : "";
@@ -264,6 +265,17 @@ function Feedback() {
   );
 }
 
+function useCount(v: number) {
+  const [x, setX] = useState(0);
+  useEffect(() => {
+    let raf = 0; const s = performance.now(), from = x;
+    const tick = (t: number) => { const p = Math.min(1, (t - s) / 600); setX(Math.round(from + (v - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [v]);
+  return x;
+}
+
 export default function AppView({ onTheme }: { onTheme: () => void }) {
   const [tab, setTab] = useState<"orders" | "new" | "prices" | "feedback">("orders");
   const [prices, setPrices] = usePersist<Price[]>("dl-prices", DEFAULT_PRICES);
@@ -293,6 +305,7 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
   const now = Date.now(); const act = orders.filter(o => !o.collected && !o.cancelled);
   const ready = act.filter(o => stOf(o, now) === "ready").length;
   const owed = act.reduce((a, o) => a + o.total - o.paid, 0);
+  const cIn = useCount(act.length - ready), cReady = useCount(ready), cOwed = useCount(owed);
   const tabs = [["orders", "Orders"], ["new", "+ New order"], ["prices", "Prices"], ["feedback", "Feedback"]] as const;
   return (
     <div className="dl-app">
@@ -315,11 +328,11 @@ export default function AppView({ onTheme }: { onTheme: () => void }) {
             <button className="btn" aria-label="Dismiss" onClick={() => { sessionStorage.setItem("dl-hide-install", "1"); setHideBn(true); }}><Icon n="x" /></button></div>
         </section>)}
       <div className="dl-stats3">
-        <div className="bz md"><small>In progress</small><b className="num">{act.length - ready}</b></div>
-        <div className="bz md is-warn"><small>Ready to collect</small><b className="num">{ready}</b></div>
-        <div className="bz md is-overdue wide"><b className="num owes">{N(owed)}</b><span>Owed by customers</span></div>
+        <div className="bz md"><small>In progress</small><b className="num">{cIn}</b></div>
+        <div className="bz md is-warn"><small>Ready to collect</small><b className="num">{cReady}</b></div>
+        <div className="bz md is-overdue wide"><b className="num owes">{N(cOwed)}</b><span>Owed by customers</span></div>
       </div>
-      <nav className="dl-seg bz sm">
+      <nav className="dl-seg bz sm" data-i={tabs.findIndex(([t]) => t === tab)}>
         {tabs.map(([t, l]) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{l}</button>)}
       </nav>
       {tab === "orders" && <Orders orders={orders} shop={shop} onChange={(id, p) => setOrders(l => l.map(o => (o.id === id ? { ...o, ...p } : o)))} onDelete={id => setOrders(l => l.filter(o => o.id !== id))} />}

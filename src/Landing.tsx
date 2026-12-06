@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { promptInstall } from "./install";
+import Icon from "./Icon";
 
 const WA = "2347038724718";
 const wa = (t: string) => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -33,7 +34,8 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
         </nav>
         <div className="dl-hero-grid">
           <div>
-            <h1>Run your dry-cleaning shop without the notebook</h1>
+            <span className="dl-badge"><i />Built for Nigerian dry-cleaning shops</span>
+            <h1>Run your dry-cleaning shop <span className="grad">without the notebook</span></h1>
             <p className="lede">Log orders, send WhatsApp ready alerts, and see exactly who still owes you.</p>
             <ul className="dl-chips">
               {["✓ Works offline", "💬 WhatsApp ready", "💰 Track who owes"].map((c, i) =>
@@ -55,6 +57,7 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
             </div>
           </div>
           <div className="dl-phone" aria-hidden>
+            <span className="fl f1">✓✓ Message sent</span><span className="fl f2">₦15,000 owed</span>
             <div className="dl-screen">
               <div className="dl-notif"><span className="bell">🔔</span> Pickup time: Joy – 6 Duvet</div>
               <div className="dl-mini" style={{ animationDelay: ".3s" }}><b>#1 · Joy</b><span>6 Duvet · Ready Today</span><em className="red num">owes {N(15000)}</em></div>
@@ -69,11 +72,21 @@ export default function Landing({ onTheme }: { onTheme: () => void }) {
         </div>
       </section>
 
+      <div className="dl-marquee" aria-hidden><div>{[...Array(2)].flatMap((_, k) => ["Order tickets", "Naira prices", "WhatsApp ready alerts", "Who owes you", "Phone alarms", "Works offline", "Install like an app"].map(w => <span key={`${k}${w}`}>{w}</span>))}</div></div>
+
       <main className="dl-main">
         <h2 className="rv">How it works in 4 steps</h2><p className="mut rv">Built for busy Nigerian dry-cleaning counters \u2014 works right in your browser, even when network drops.</p>
         <div className="dl-steps">
           {[["Set your prices and bank details", "Add your garment prices in Naira and your shop bank account once. Every new ticket calculates totals automatically."], ["Set reminders", "Dhenlux rings and vibrates right at the exact set pickup time so no customer\u2019s clothes are forgotten."], ["Message the customer", "Send a ready-for-pickup WhatsApp with the balance and your bank details in one tap."], ["Collect and get paid", "Record payments, mark orders collected and always see who still owes you."]].map(([t, d], i) =>
             <div className="bz md dl-step rv" key={t} style={{ transitionDelay: `${i * 0.12}s` }}><span className="dl-num">{i + 1}</span><b>{t}</b><p className="mut">{d}</p></div>)}
+        </div>
+
+        <h2 className="rv">Everything your counter needs</h2>
+        <div className="dl-feats">
+          {[["check", "Order tickets", "Items, quantities, deposits and balances in seconds."], ["cash", "Naira price list", "Set your prices once. Totals calculate themselves."],
+            ["chat", "WhatsApp messages", "Ready and date-change messages with your bank details."], ["bell", "Phone alarms", "Ring at pickup time so nothing is forgotten."],
+            ["wifi", "Works offline", "Keep taking orders when the network drops."], ["down", "Install like an app", "Add to your home screen. No app store needed."]].map(([ic, t, d], i) =>
+            <div key={t} className="dl-feat-card rv" style={{ transitionDelay: `${i * 0.08}s` }}><span className="dl-feat-ic"><Icon n={ic} size={22} /></span><b>{t}</b><p>{d}</p></div>)}
         </div>
 
         <h2 className="rv">Time saved calculator</h2>
